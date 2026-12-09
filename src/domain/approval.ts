@@ -1,6 +1,6 @@
 import type { PurchaseRequest, User } from "./types.js";
 
-export const APPROVAL_LIMIT_PENCE = 500_000; // £5,000
+export const APPROVAL_LIMIT_PENCE = 5_000; // £5,000
 
 export type ApprovalCheck =
   | { ok: true }
