@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { authenticate } from "../auth.js";
 import { pool } from "../db/pool.js";
-import { addAudit, getRequest, insertRequest } from "../db/repo.js";
+import { addAudit, getRequest, insertRequest, listRequests } from "../db/repo.js";
 import { canSubmit, canView } from "../domain/access.js";
 
 const NewRequest = z.object({ title: z.string().trim().min(3).max(120), amountPence: z.number().int().positive().max(10_000_000) });
@@ -30,6 +30,9 @@ export async function purchaseRoutes(app: FastifyInstance): Promise<void> {
       client.release();
     }
   });
+
+  // New: list the requests the caller is allowed to see (same visibility rule as GET /purchases/:id).
+  app.get("/purchases", async (req) => (await listRequests(pool)).filter((r) => canView(req.user!, r)));
 
   app.get("/purchases/:id", async (req, reply) => {
     const p = IdParam.safeParse(req.params);

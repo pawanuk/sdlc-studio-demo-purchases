@@ -28,3 +28,8 @@ export async function listAudit(db: Db, requestId: number): Promise<AuditEvent[]
   );
   return rows;
 }
+
+export async function listRequests(db: Db): Promise<PurchaseRequest[]> {
+  const { rows } = await db.query<PurchaseRequest>(`SELECT ${REQ_COLS} FROM purchase_requests ORDER BY id`);
+  return rows;
+}
