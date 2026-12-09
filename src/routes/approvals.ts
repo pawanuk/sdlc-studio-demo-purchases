@@ -3,7 +3,6 @@ import { z } from "zod";
 import { authenticate } from "../auth.js";
 import { pool } from "../db/pool.js";
 import { addAudit, getRequest } from "../db/repo.js";
-import { canView } from "../domain/access.js";
 import { checkApproval } from "../domain/approval.js";
 
 const IdParam = z.object({ id: z.coerce.number().int().positive() });
@@ -19,7 +18,7 @@ export async function approvalRoutes(app: FastifyInstance): Promise<void> {
     try {
       await client.query("BEGIN");
       const found = await getRequest(client, p.data.id);
-      if (!found || !canView(user, found)) { await client.query("ROLLBACK"); return reply.code(404).send({ error: "not_found" }); }
+      if (!found) { await client.query("ROLLBACK"); return reply.code(404).send({ error: "not_found" }); }
       const check = checkApproval(user, found);
       if (!check.ok) { await client.query("ROLLBACK"); return reply.code(check.status).send({ error: check.error }); }
       // Only a pending request changes, and only then is an audit event written. A retry of an
