@@ -1,0 +1,23 @@
+# Azure DevOps mirror of ordinary CI (design §11, M2): same stages as .github/workflows/ci.yml,
+# with JUnit results published to the Azure DevOps Tests tab. GitHub stays the source of truth for the verdict.
+# Status: written, not yet run (needs an Azure DevOps organisation connected to this repo).
+trigger:
+  branches: { include: [main] }
+pr:
+  branches: { include: [main] }
+pool:
+  vmImage: ubuntu-24.04
+steps:
+  - task: UseNode@1
+    inputs: { version: "22.x" }
+  - script: npm install -g pnpm@9.15.9 && pnpm install --frozen-lockfile
+    displayName: Install
+  - script: pnpm typecheck && pnpm build
+    displayName: Build & typecheck
+  - script: pnpm lint
+    displayName: Lint
+  - script: pnpm vitest run --reporter=default --reporter=junit --outputFile=reports/junit.xml
+    displayName: Unit tests
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs: { testResultsFormat: JUnit, testResultsFiles: reports/junit.xml, testRunTitle: Unit tests }
